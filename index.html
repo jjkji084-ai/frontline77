@@ -182,43 +182,53 @@ footer p{color:var(--dim);font-size:15px}
 <script>
 // ปุ่มดาวน์โหลดและยอดมาจากหน้า Releases ของที่เก็บนี้บน GitHub: มีไฟล์ .apk หรือ .zip ในรุ่นล่าสุดเมื่อไร ปุ่มเปิดเองทันที
 // ยอด = GitHub นับจำนวนครั้งที่ไฟล์ถูกโหลด รวมทุกรุ่น (ลบรุ่นเก่าทิ้ง ยอดของรุ่นนั้นจะหายไปด้วย)
-(async () => {
-  const REPO = 'jjkji084-ai/frontline77', KEY = 'fl77-releases';
+(() => {
+  const REPO = 'jjkji084-ai/frontline77', KEY = 'fl77-releases', FRESH = 120000;
+  // ค่าสำรอง: GitHub จำกัดจำนวนครั้งที่ถามต่อหนึ่งเครือข่าย (เน็ตมือถือหลายคนใช้ร่วมกัน) ถ้าถามไม่ได้ ปุ่มและยอดล่าสุดที่รู้ยังต้องขึ้น
+  const KNOWN = [{ tag: 'v0.16.0', files: [{ name: 'FRONTLINE-77.1.apk', size: 407020266, n: 11, url: `https://github.com/${REPO}/releases/download/v0.16.0/FRONTLINE-77.1.apk` }] }];
   const $ = q => document.querySelector(q), num = n => n.toLocaleString('th-TH');
   const kind = f => /\.apk$/i.test(f.name) ? 'android' : /\.(zip|exe)$/i.test(f.name) ? 'pc' : null;
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-  let saved = read(), list = saved && saved.list;
-  if (!saved || Date.now() - saved.at > 120000) {
+  const has = l => Array.isArray(l) && l.some(r => r.files.some(kind));
+  const steps = document.querySelectorAll('.road li'), hero = $('[data-hero]').textContent;
+
+  function show(list) {
+    const now = {}, sum = { android: 0, pc: 0 };
+    for (const rel of list) for (const f of rel.files) {
+      const k = kind(f); if (!k) continue;
+      sum[k] += f.n; now[k] ??= { ...f, tag: rel.tag };      // รุ่นใหม่สุดอยู่บนสุดของรายการ
+    }
+    const keys = Object.keys(now), open = keys.length > 0;
+    document.querySelectorAll('[data-when]').forEach(e => { e.hidden = (e.dataset.when === 'open') !== open; });
+    for (const k of ['android', 'pc']) {                     // แสดงเฉพาะแพลตฟอร์มที่มีไฟล์จริง
+      const f = now[k]; $(`[data-plat="${k}"]`).hidden = $(`[data-setup="${k}"]`).hidden = !f; if (!f) continue;
+      const a = document.createElement('a');
+      a.className = 'btn'; a.href = f.url; a.textContent = 'ดาวน์โหลด'; a.setAttribute('aria-label', 'ดาวน์โหลดสำหรับ ' + (k === 'pc' ? 'PC' : 'Android'));
+      $(`[data-get="${k}"]`).replaceChildren(a);
+      $(`[data-info="${k}"]`).textContent = `${k === 'pc' ? 'Windows' : 'มือถือ'} ${num(Math.round(f.size / 1e6))} MB โหลดแล้ว ${num(sum[k])} ครั้ง`;
+    }
+    $('[data-total]').textContent = num(sum.android + sum.pc); $('[data-tally]').hidden = !open;
+    $('[data-version]').textContent = open ? `รุ่นล่าสุด ${now[keys[0]].tag.replace(/^v/i, '')} ` : '';
+    $('[data-hero]').textContent = open ? 'ดาวน์โหลดรุ่นทดสอบ' : hero;
+    steps.forEach((e, i) => { const on = i === (open ? 1 : 0); e.className = on ? 'now' : ''; on ? e.setAttribute('aria-current', 'step') : e.removeAttribute('aria-current'); });
+    steps[0].lastElementChild.textContent = open ? 'เพิ่มของใหม่เรื่อยๆ' : 'ตอนนี้อยู่ขั้นนี้';
+    steps[1].lastElementChild.textContent = open ? 'ตอนนี้อยู่ขั้นนี้' : 'ก่อนเปิดตัว';
+  }
+
+  async function refresh() {
+    const saved = read(); if (saved && has(saved.list) && Date.now() - saved.at < FRESH) return;
     try {
-      const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`);
-      if (!r.ok) throw r.status;
-      list = (await r.json()).filter(x => !x.draft).map(x => ({ tag: x.tag_name, files: x.assets.filter(f => f.state === 'uploaded').map(f => ({ name: f.name, size: f.size, n: f.download_count, url: f.browser_download_url })) }));
+      const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`, { cache: 'no-cache' });
+      if (!r.ok) return;
+      const list = (await r.json()).filter(x => !x.draft).map(x => ({ tag: x.tag_name, files: x.assets.filter(f => f.state === 'uploaded').map(f => ({ name: f.name, size: f.size, n: f.download_count, url: f.browser_download_url })) }));
       try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), list })); } catch {}
-    } catch { /* ต่อ GitHub ไม่ได้: ใช้ข้อมูลที่จำไว้ ถ้ามี */ }
+      show(list);
+    } catch { /* ต่อ GitHub ไม่ได้: คงค่าที่แสดงอยู่ */ }
   }
-  if (!list) return;
-  const now = {}, sum = { android: 0, pc: 0 };
-  for (const rel of list) for (const f of rel.files) {
-    const k = kind(f); if (!k) continue;
-    sum[k] += f.n; now[k] ??= { ...f, tag: rel.tag };      // รุ่นใหม่สุดอยู่บนสุดของรายการ
-  }
-  const keys = Object.keys(now); if (!keys.length) return;
-  document.querySelectorAll('[data-when]').forEach(e => { e.hidden = e.dataset.when !== 'open'; });
-  for (const k of keys) {
-    const f = now[k], a = document.createElement('a');
-    a.className = 'btn'; a.href = f.url; a.textContent = 'ดาวน์โหลด'; a.setAttribute('aria-label', 'ดาวน์โหลดสำหรับ ' + (k === 'pc' ? 'PC' : 'Android'));
-    $(`[data-get="${k}"]`).replaceChildren(a);
-    $(`[data-info="${k}"]`).textContent = `${k === 'pc' ? 'Windows' : 'มือถือ'} ${num(Math.round(f.size / 1e6))} MB โหลดแล้ว ${num(sum[k])} ครั้ง`;
-    $(`[data-plat="${k}"]`)?.removeAttribute('hidden');   // แสดงเฉพาะแพลตฟอร์มที่มีไฟล์จริงในรุ่นล่าสุด
-    $(`[data-setup="${k}"]`)?.removeAttribute('hidden');
-  }
-  const total = sum.android + sum.pc;
-  $('[data-total]').textContent = num(total); $('[data-tally]').hidden = total === 0;
-  $('[data-version]').textContent = `รุ่นล่าสุด ${now[keys[0]].tag.replace(/^v/i, '')} `;
-  $('[data-hero]').textContent = 'ดาวน์โหลดรุ่นทดสอบ';
-  const step = document.querySelectorAll('.road li');
-  step[0].className = ''; step[0].removeAttribute('aria-current'); step[0].lastElementChild.textContent = 'เพิ่มของใหม่เรื่อยๆ';
-  step[1].className = 'now'; step[1].setAttribute('aria-current', 'step'); step[1].lastElementChild.textContent = 'ตอนนี้อยู่ขั้นนี้';
+  const saved = read(); show(saved && has(saved.list) ? saved.list : KNOWN);
+  refresh();
+  addEventListener('pageshow', e => { if (e.persisted) refresh(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });   // กลับมาที่แท็บเดิม ยอดอัปเดตเอง
 })();
 </script>
 </body>
