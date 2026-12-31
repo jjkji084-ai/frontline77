@@ -156,12 +156,12 @@ dt{font:700 19px/1.5 "Chakra Petch",Sarabun,sans-serif}dd{margin:0;color:var(--d
     <p><span data-version></span>เกมยังพัฒนาไม่เสร็จ อาจเจอจุดที่ผิดพลาดหรือกระตุกในบางเครื่อง</p>
     <p>ดาวน์โหลดจากหน้านี้เท่านั้น อย่าติดตั้งไฟล์จากลิงก์อื่น</p></div>
   <div class="plat">
-    <div><span><h3>Android</h3><p data-info="android">สำหรับมือถือ</p></span><span data-get="android"><button class="off" disabled>ยังไม่เปิด</button></span></div>
-    <div><span><h3>PC</h3><p data-info="pc">สำหรับคอมพิวเตอร์ Windows</p></span><span data-get="pc"><button class="off" disabled>ยังไม่เปิด</button></span></div>
+    <div data-plat="android" hidden><span><h3>Android</h3><p data-info="android">สำหรับมือถือ</p></span><span data-get="android"><button class="off" disabled>ยังไม่เปิด</button></span></div>
+    <div data-plat="pc" hidden><span><h3>PC</h3><p data-info="pc">สำหรับคอมพิวเตอร์ Windows</p></span><span data-get="pc"><button class="off" disabled>ยังไม่เปิด</button></span></div>
   </div>
   <div class="setup" data-when="open" hidden>
-    <div><h3>ติดตั้งบน Android</h3><ol><li>ต่อ Wi-Fi และเหลือที่ว่างในเครื่องอย่างน้อย 1.5 GB</li><li>ดาวน์โหลดแล้วเปิดไฟล์ .apk ถ้าเครื่องถาม ให้อนุญาตติดตั้งแอปจากเบราว์เซอร์ที่ใช้</li><li>ถ้ามีรุ่นเก่าอยู่แล้ว ติดตั้งทับได้เลย</li></ol></div>
-    <div><h3>ติดตั้งบน PC</h3><ol><li>ใช้ Windows 10 หรือ 11 แบบ 64 บิต</li><li>คลิกขวาที่ไฟล์ .zip แล้วเลือกแตกไฟล์ จากนั้นเปิด FRONTLINE77.exe</li><li>Windows อาจเตือนว่าไม่รู้จักผู้พัฒนา ให้ตรวจว่าโหลดจากหน้านี้ก่อนเปิด</li></ol></div>
+    <div data-setup="android" hidden><h3>ติดตั้งบน Android</h3><ol><li>ต่อ Wi-Fi และเหลือที่ว่างในเครื่องอย่างน้อย 1.5 GB</li><li>ดาวน์โหลดแล้วเปิดไฟล์ .apk ถ้าเครื่องถาม ให้อนุญาตติดตั้งแอปจากเบราว์เซอร์ที่ใช้</li><li>ถ้ามีรุ่นเก่าอยู่แล้ว ติดตั้งทับได้เลย</li></ol></div>
+    <div data-setup="pc" hidden><h3>ติดตั้งบน PC</h3><ol><li>ใช้ Windows 10 หรือ 11 แบบ 64 บิต</li><li>คลิกขวาที่ไฟล์ .zip แล้วเลือกแตกไฟล์ จากนั้นเปิด FRONTLINE77.exe</li><li>Windows อาจเตือนว่าไม่รู้จักผู้พัฒนา ให้ตรวจว่าโหลดจากหน้านี้ก่อนเปิด</li></ol></div>
   </div>
   <ol class="road" aria-label="สถานะของเกม">
     <li class="now" aria-current="step"><b>กำลังพัฒนา</b><span>ตอนนี้อยู่ขั้นนี้</span></li><li><b>ทดสอบเกม</b><span>ก่อนเปิดตัว</span></li><li><b>เปิดตัวจริง</b><span>เมื่อเกมพร้อม</span></li>
@@ -209,6 +209,8 @@ footer p{color:var(--dim);font-size:15px}
     a.className = 'btn'; a.href = f.url; a.textContent = 'ดาวน์โหลด'; a.setAttribute('aria-label', 'ดาวน์โหลดสำหรับ ' + (k === 'pc' ? 'PC' : 'Android'));
     $(`[data-get="${k}"]`).replaceChildren(a);
     $(`[data-info="${k}"]`).textContent = `${k === 'pc' ? 'Windows' : 'มือถือ'} ${num(Math.round(f.size / 1e6))} MB โหลดแล้ว ${num(sum[k])} ครั้ง`;
+    $(`[data-plat="${k}"]`)?.removeAttribute('hidden');   // แสดงเฉพาะแพลตฟอร์มที่มีไฟล์จริงในรุ่นล่าสุด
+    $(`[data-setup="${k}"]`)?.removeAttribute('hidden');
   }
   const total = sum.android + sum.pc;
   $('[data-total]').textContent = num(total); $('[data-tally]').hidden = total === 0;
