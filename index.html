@@ -52,7 +52,7 @@ nav a{display:flex;align-items:center;min-height:48px;color:var(--paper);text-de
   <picture><source media="(max-width:640px)" srcset="poster.jpg"><img src="key.jpg" width="1672" height="941" alt="ภาพหลักของเกม FRONTLINE 77 แนวหน้ารหัส 77 ทหารไทยยืนหน้าปราสาทหินกลางป่า มีเฮลิคอปเตอร์และรถถังอยู่ด้านหลัง"></picture>
   <div class="pitch">
     <h1>เกมทหารไทยในโลกเปิด กำลังพัฒนาสำหรับ PC และมือถือ</h1>
-    <div><a class="btn" href="#support">สนับสนุนเกม</a><a class="btn line" href="#download">ดาวน์โหลด</a></div>
+    <div><a class="btn" href="#support">สนับสนุนเกม</a><a class="btn line" href="#download" data-hero>ดาวน์โหลด</a></div>
   </div>
 </section>
 
@@ -131,7 +131,7 @@ dt{font:700 19px/1.5 "Chakra Petch",Sarabun,sans-serif}dd{margin:0;color:var(--d
 
 <style>
 .get{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px clamp(28px,5vw,72px);align-items:center}
-.get>div:first-child{display:grid;gap:16px}.get p{color:var(--dim)}
+.get>[data-when]:not(.setup){display:grid;gap:16px}.get p{color:var(--dim)}
 .plat{display:grid;gap:2px}
 .plat>div{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--moss);padding:22px clamp(16px,2.4vw,28px)}
 .plat p{font-size:16px}
@@ -139,19 +139,32 @@ dt{font:700 19px/1.5 "Chakra Petch",Sarabun,sans-serif}dd{margin:0;color:var(--d
 .road{grid-column:1/-1;list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .road li{border-top:8px solid #3a4234;padding-top:12px;color:var(--dim)}.road li b{display:block;font:700 18px/1.5 "Chakra Petch",Sarabun,sans-serif}
 .road .now{border-color:var(--red);color:var(--paper)}
-@media(max-width:760px){.get{grid-template-columns:minmax(0,1fr)}}
+.tally{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;color:var(--dim)}
+.tally b{font:700 clamp(52px,8vw,84px)/1.1 "Chakra Petch",Sarabun,sans-serif;color:var(--paper);font-variant-numeric:tabular-nums}
+.setup{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px clamp(28px,5vw,72px)}
+.setup h3{margin-bottom:6px}.setup ol{margin:0;padding-left:1.3em;color:var(--dim)}.setup li{padding-left:4px}.setup li+li{margin-top:6px}
+.get [hidden]{display:none!important}
+@media(max-width:760px){.get,.setup{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.road li{font-size:15px;padding-right:6px}.road li b{font-size:16px}}
 </style>
 <section class="band" id="download"><div class="wrap get">
-  <div><h2>ยังไม่เปิดให้ดาวน์โหลด</h2>
+  <div data-when="closed"><h2>ยังไม่เปิดให้ดาวน์โหลด</h2>
     <p>เกมยังอยู่ระหว่างพัฒนา เมื่อพร้อมแล้วปุ่มดาวน์โหลดจะเปิดที่หน้านี้</p>
     <p>ระหว่างนี้อย่าติดตั้งไฟล์จากลิงก์อื่นที่อ้างว่าเป็น FRONTLINE 77</p></div>
+  <div data-when="open" hidden><h2>เปิดให้ลองเล่นรุ่นทดสอบ</h2>
+    <p class="tally" data-tally hidden><span>ดาวน์โหลดแล้ว</span><b data-total>0</b><span>ครั้ง</span></p>
+    <p><span data-version></span>เกมยังพัฒนาไม่เสร็จ อาจเจอจุดที่ผิดพลาดหรือกระตุกในบางเครื่อง</p>
+    <p>ดาวน์โหลดจากหน้านี้เท่านั้น อย่าติดตั้งไฟล์จากลิงก์อื่น</p></div>
   <div class="plat">
-    <div><span><h3>PC</h3><p>สำหรับคอมพิวเตอร์</p></span><span data-get="pc"><button class="off" disabled>ยังไม่เปิด</button></span></div>
-    <div><span><h3>Android</h3><p>สำหรับมือถือ</p></span><span data-get="android"><button class="off" disabled>ยังไม่เปิด</button></span></div>
+    <div><span><h3>Android</h3><p data-info="android">สำหรับมือถือ</p></span><span data-get="android"><button class="off" disabled>ยังไม่เปิด</button></span></div>
+    <div><span><h3>PC</h3><p data-info="pc">สำหรับคอมพิวเตอร์ Windows</p></span><span data-get="pc"><button class="off" disabled>ยังไม่เปิด</button></span></div>
+  </div>
+  <div class="setup" data-when="open" hidden>
+    <div><h3>ติดตั้งบน Android</h3><ol><li>ต่อ Wi-Fi และเหลือที่ว่างในเครื่องอย่างน้อย 1.5 GB</li><li>ดาวน์โหลดแล้วเปิดไฟล์ .apk ถ้าเครื่องถาม ให้อนุญาตติดตั้งแอปจากเบราว์เซอร์ที่ใช้</li><li>ถ้ามีรุ่นเก่าอยู่แล้ว ติดตั้งทับได้เลย</li></ol></div>
+    <div><h3>ติดตั้งบน PC</h3><ol><li>ใช้ Windows 10 หรือ 11 แบบ 64 บิต</li><li>คลิกขวาที่ไฟล์ .zip แล้วเลือกแตกไฟล์ จากนั้นเปิด FRONTLINE77.exe</li><li>Windows อาจเตือนว่าไม่รู้จักผู้พัฒนา ให้ตรวจว่าโหลดจากหน้านี้ก่อนเปิด</li></ol></div>
   </div>
   <ol class="road" aria-label="สถานะของเกม">
-    <li class="now" aria-current="step"><b>กำลังพัฒนา</b>ตอนนี้อยู่ขั้นนี้</li><li><b>ทดสอบเกม</b>ก่อนเปิดตัว</li><li><b>เปิดดาวน์โหลด</b>โหลดได้ที่นี่</li>
+    <li class="now" aria-current="step"><b>กำลังพัฒนา</b><span>ตอนนี้อยู่ขั้นนี้</span></li><li><b>ทดสอบเกม</b><span>ก่อนเปิดตัว</span></li><li><b>เปิดตัวจริง</b><span>เมื่อเกมพร้อม</span></li>
   </ol>
 </div></section>
 </main>
@@ -167,16 +180,44 @@ footer p{color:var(--dim);font-size:15px}
 </div></footer>
 
 <script>
-{
-  // วันเปิดเกม: ใส่ลิงก์ในช่องนี้ ปุ่มจะเปลี่ยนเป็น "ดาวน์โหลด" เอง (ข้อความหัวข้อและแถบสถานะแก้ใน HTML ด้านบน)
-  const LINKS = { pc: '', android: '' };
-  for (const [k, url] of Object.entries(LINKS)) {
-    if (!url) continue;
-    const a = document.createElement('a');
-    a.className = 'btn'; a.href = url; a.textContent = 'ดาวน์โหลด';
-    document.querySelector(`[data-get="${k}"]`).replaceChildren(a);
+// ปุ่มดาวน์โหลดและยอดมาจากหน้า Releases ของที่เก็บนี้บน GitHub: มีไฟล์ .apk หรือ .zip ในรุ่นล่าสุดเมื่อไร ปุ่มเปิดเองทันที
+// ยอด = GitHub นับจำนวนครั้งที่ไฟล์ถูกโหลด รวมทุกรุ่น (ลบรุ่นเก่าทิ้ง ยอดของรุ่นนั้นจะหายไปด้วย)
+(async () => {
+  const REPO = 'jjkji084-ai/frontline77', KEY = 'fl77-releases';
+  const $ = q => document.querySelector(q), num = n => n.toLocaleString('th-TH');
+  const kind = f => /\.apk$/i.test(f.name) ? 'android' : /\.(zip|exe)$/i.test(f.name) ? 'pc' : null;
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+  let saved = read(), list = saved && saved.list;
+  if (!saved || Date.now() - saved.at > 120000) {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`);
+      if (!r.ok) throw r.status;
+      list = (await r.json()).filter(x => !x.draft).map(x => ({ tag: x.tag_name, files: x.assets.filter(f => f.state === 'uploaded').map(f => ({ name: f.name, size: f.size, n: f.download_count, url: f.browser_download_url })) }));
+      try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), list })); } catch {}
+    } catch { /* ต่อ GitHub ไม่ได้: ใช้ข้อมูลที่จำไว้ ถ้ามี */ }
   }
-}
+  if (!list) return;
+  const now = {}, sum = { android: 0, pc: 0 };
+  for (const rel of list) for (const f of rel.files) {
+    const k = kind(f); if (!k) continue;
+    sum[k] += f.n; now[k] ??= { ...f, tag: rel.tag };      // รุ่นใหม่สุดอยู่บนสุดของรายการ
+  }
+  const keys = Object.keys(now); if (!keys.length) return;
+  document.querySelectorAll('[data-when]').forEach(e => { e.hidden = e.dataset.when !== 'open'; });
+  for (const k of keys) {
+    const f = now[k], a = document.createElement('a');
+    a.className = 'btn'; a.href = f.url; a.textContent = 'ดาวน์โหลด'; a.setAttribute('aria-label', 'ดาวน์โหลดสำหรับ ' + (k === 'pc' ? 'PC' : 'Android'));
+    $(`[data-get="${k}"]`).replaceChildren(a);
+    $(`[data-info="${k}"]`).textContent = `${k === 'pc' ? 'Windows' : 'มือถือ'} ${num(Math.round(f.size / 1e6))} MB โหลดแล้ว ${num(sum[k])} ครั้ง`;
+  }
+  const total = sum.android + sum.pc;
+  $('[data-total]').textContent = num(total); $('[data-tally]').hidden = total === 0;
+  $('[data-version]').textContent = `รุ่นล่าสุด ${now[keys[0]].tag.replace(/^v/i, '')} `;
+  $('[data-hero]').textContent = 'ดาวน์โหลดรุ่นทดสอบ';
+  const step = document.querySelectorAll('.road li');
+  step[0].className = ''; step[0].removeAttribute('aria-current'); step[0].lastElementChild.textContent = 'เพิ่มของใหม่เรื่อยๆ';
+  step[1].className = 'now'; step[1].setAttribute('aria-current', 'step'); step[1].lastElementChild.textContent = 'ตอนนี้อยู่ขั้นนี้';
+})();
 </script>
 </body>
 </html>
